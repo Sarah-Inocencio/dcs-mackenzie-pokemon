@@ -14,7 +14,7 @@ Status: [ ] pendente, [x] concluída.
 | T-07 | Comando único de reprocessamento | RF-08 | `src/reprocessar.py` | rodar duas vezes e comparar contagens | [ ] |
 | T-08 | Busca de segredos | RNF-01 | (nenhum) | `git log -p --all \| grep -cF "$SENHA"` retorna 0 | [x] |
 | T-09 | Declarar lacunas no README | RNF-03 | `README.md` | seção "Lacunas na série" | [x] |
-| T-10 | Dashboard com perguntas 1 e 2 | RF-09, RF-10 | `dashboard/app.py` | `streamlit run dashboard/app.py` abre e mostra as duas perguntas | [ ] |
+| T-10 | Dashboard com perguntas 1 e 2 | RF-09, RF-10 | `dashboard/app.py` | `streamlit run dashboard/app.py` abre e mostra as duas perguntas | [x] |
 
 ## Ordem de execução
 

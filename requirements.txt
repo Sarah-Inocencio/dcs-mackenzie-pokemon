@@ -1,0 +1,9 @@
+requests
+boto3
+python-dotenv
+pydantic
+pytest
+duckdb
+pyarrow
+streamlit
+pandas
