@@ -54,6 +54,11 @@ Origem: `docs/00_persona.md` e `docs/01_objetivos_negocio.md`.
 - Dado a gold, quando o dashboard abre, então mostra um gráfico de linhas com índice base 100 para a média dos selados e a soma das cartas de raridade Double Rare em diante.
 - Verificação: o primeiro ponto dos dois índices é 100.
 
+### RF-11 · Pergunta 4: concentração de valor
+- Origem: OBJ-03
+- Dado a gold, quando o dashboard abre, então mostra a participação de cada raridade no valor total das cartas no último dia com câmbio, em reais, sem Code Card, e o número de cartas que somam 80% do valor.
+- Verificação: as participações somam 100%.
+
 ## Requisitos não funcionais
 
 ### RNF-01 · Sem segredo versionado
