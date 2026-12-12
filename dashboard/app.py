@@ -116,3 +116,35 @@ else:
                "Cartas: soma dos preços das cartas de raridade Double Rare em diante. "
                "A média dos selados pode variar se algum selado ficar sem preço em algum dia.")
     st.dataframe(d2, hide_index=True)
+
+
+# ---------------- Pergunta 4 ----------------
+st.header("4. Onde está concentrado o valor da coleção?")
+sql4 = """
+WITH f AS (
+  SELECT x.data, x.product_id, x.acabamento, p.nome, p.raridade,
+         x.market_price * x.cotacao_aplicada AS brl
+  FROM fato x JOIN prod p ON p.product_id = x.product_id
+  WHERE p.tipo_produto = 'carta' AND coalesce(p.raridade, '') <> 'Code Card'
+    AND x.market_price IS NOT NULL AND x.cotacao_aplicada IS NOT NULL
+),
+u AS (SELECT * FROM f WHERE data = (SELECT max(data) FROM f))
+SELECT nome, raridade, acabamento, brl FROM u
+"""
+d4 = consulta(sql4)
+if d4.empty:
+    st.warning("Sem dados para a pergunta 4.")
+else:
+    st.write(f"Valor total de um exemplar de cada carta (cada acabamento conta como uma linha): R$ {d4['brl'].sum():,.2f}")
+    por_rar = d4.groupby("raridade", as_index=False)["brl"].sum()
+    por_rar["participacao"] = por_rar["brl"] / por_rar["brl"].sum()
+    por_rar = por_rar.sort_values("participacao", ascending=False)
+    st.bar_chart(por_rar.set_index("raridade")["participacao"])
+    st.dataframe(por_rar, hide_index=True,
+                 column_config={"brl": st.column_config.NumberColumn("R$", format="%.2f"),
+                                "participacao": st.column_config.NumberColumn("Participação", format="percent")})
+    ordenado = d4.sort_values("brl", ascending=False).reset_index(drop=True)
+    acumulado = ordenado["brl"].cumsum() / ordenado["brl"].sum()
+    n80 = int((acumulado < 0.8).sum()) + 1
+    st.write(f"**{n80} cartas** (de {len(ordenado)} linhas carta/acabamento) somam 80% do valor.")
+    st.caption(f"Soma das participações: {por_rar['participacao'].sum():.0%}. Cartas sem preço no último dia ficam de fora.")

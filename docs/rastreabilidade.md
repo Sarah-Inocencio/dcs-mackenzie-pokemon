@@ -13,6 +13,7 @@ RF-07: estado atendido, evidência "6 tabelas na gold, fato_cambio_diario com 14
 | RNF-01 sem segredo versionado | `.env` no `.gitignore`, secrets no Actions | `.gitignore` | `git log -p --all \| grep -cF "$SENHA"` retornou 0 | atendido | conferir de novo antes de entregar |
 | RNF-02 coleta educada | User-Agent, timeout, retry com espera | `src/coletar.py` | leitura do código | parcial | sem pausa de 100 ms entre chamadas além de 0,2 s fixos; sem teste automatizado |
 | RNF-03 dia sem coleta é lacuna | declarado no README | `README.md` | seção "Lacunas na série" | atendido | |
+| RF-11 pergunta 4: concentração de valor | participação por raridade no último dia | `dashboard/app.py` | participações somam 100%; contagem de cartas para 80% | atendido | cada acabamento conta como uma linha; série de 12 dias |
 
 ## Fora de escopo declarado
 
