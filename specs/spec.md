@@ -44,6 +44,16 @@ Origem: `docs/00_persona.md` e `docs/01_objetivos_negocio.md`.
 - Dado silver e gold apagadas, quando o comando único roda, então elas são reconstruídas do bruto, sem linhas duplicadas.
 - Verificação: rodar duas vezes e comparar as contagens.
 
+### RF-09 · Pergunta 1: cartas que mais valorizaram
+- Origem: OBJ-03
+- Dado a gold, quando o dashboard abre, então mostra os dez maiores ganhos e as dez maiores perdas em reais entre o primeiro e o último dia com câmbio, só para cartas acima de US$ 1 no primeiro dia, sem Code Card, com a variação dividida em efeito da carta, efeito do câmbio e efeito cruzado.
+- Verificação: conferir à mão uma linha da tabela (preço em dólar, câmbio e variação).
+
+### RF-10 · Pergunta 2: selado contra cartas
+- Origem: OBJ-04
+- Dado a gold, quando o dashboard abre, então mostra um gráfico de linhas com índice base 100 para a média dos selados e a soma das cartas de raridade Double Rare em diante.
+- Verificação: o primeiro ponto dos dois índices é 100.
+
 ## Requisitos não funcionais
 
 ### RNF-01 · Sem segredo versionado
