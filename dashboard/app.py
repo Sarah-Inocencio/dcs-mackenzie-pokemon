@@ -291,3 +291,31 @@ else:
                                 "retorno": st.column_config.NumberColumn("Retorno", format="percent"),
                                 "volatilidade": st.column_config.NumberColumn("Volatilidade", format="percent"),
                                 "retorno_por_risco": st.column_config.NumberColumn("Retorno/risco", format="%.2f")})
+
+
+
+# ---------------- Desafio da carteira ----------------
+st.header("Desafio: R$ 1.000 em cartas, selado, dólar ou CDI")
+st.caption("Compra em 01/12 pela PTAX de venda, avaliação diária pelo valor de liquidação "
+           "(preço × (1 − taxa) × PTAX de compra, mais caixa rendendo CDI). Janela de 01/12 a 11/12: "
+           "descreve o período, não prevê o futuro. O CDI da série só vai até 10/12.")
+cart = consulta(f"SELECT * FROM 's3://{B}/gold_turma/carteira/group_id={G}/carteira.parquet'")
+taxa_sel = st.radio("Taxa de venda:", [0.15, 0.0], format_func=lambda t: f"{t:.0%}", horizontal=True)
+c = cart[cart["taxa_venda"] == taxa_sel].sort_values("data")
+st.line_chart(c.pivot(index="data", columns="carteira", values="valor_brl"))
+
+linhas = []
+cdi_final = c[c["carteira"] == "cdi"].iloc[-1]["retorno_acumulado"]
+for nome, g in c.groupby("carteira"):
+    v = g["valor_brl"].reset_index(drop=True)
+    linhas.append({"carteira": nome,
+                   "retorno": g.iloc[-1]["retorno_acumulado"],
+                   "excesso_sobre_cdi": g.iloc[-1]["retorno_acumulado"] - cdi_final,
+                   "perda_maxima": float(((v.cummax() - v) / v.cummax()).max())})
+st.dataframe(linhas, hide_index=True,
+             column_config={"retorno": st.column_config.NumberColumn("Retorno acumulado", format="percent"),
+                            "excesso_sobre_cdi": st.column_config.NumberColumn("Excesso sobre o CDI", format="percent"),
+                            "perda_maxima": st.column_config.NumberColumn("Perda máxima", format="percent")})
+st.caption("`cesta_raras`: pela regra literal (R$ 100 em cada uma das 10 cartas mais caras) nenhuma carta é comprada, "
+           "então a carteira fica em caixa e rende igual ao CDI. Dias com preço carregado (último preço observado): "
+           "selado 1, propria 1. O placar da turma não foi implementado.")
