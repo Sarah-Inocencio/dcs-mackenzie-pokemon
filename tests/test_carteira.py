@@ -60,3 +60,14 @@ def test_caixa_rende_so_depois_do_primeiro_dia():
     res = simular([], 1000.0, dias, {}, cambio, taxa=0.0)
     assert res[0][1] == 1000.0
     assert round(res[1][1], 2) == 1010.0
+
+
+
+def test_composicao_nao_depende_de_dias_futuros():
+    dia1 = [("a", 6.0), ("b", 8.0), ("c", 7.0)]
+    com_futuro = dia1 + [("d", 5.5)]   # carta "nova" so aparece depois
+    # a escolha usa apenas os precos do primeiro dia recebido
+    assert escolher_propria(dia1, n=2, piso=5) == ["a", "c"]
+    assert escolher_propria(dia1, n=2, piso=5) == escolher_propria(list(dia1), n=2, piso=5)
+    assert "d" not in escolher_propria(dia1, n=2, piso=5)
+    assert "d" in escolher_propria(com_futuro, n=4, piso=5)
