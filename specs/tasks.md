@@ -16,7 +16,8 @@ Status: [ ] pendente, [x] concluída.
 | T-09 | Declarar lacunas no README | RNF-03 | `README.md` | seção "Lacunas na série" | [x] |
 | T-10 | Dashboard com perguntas 1 e 2 | RF-09, RF-10 | `dashboard/app.py` | `streamlit run dashboard/app.py` abre e mostra as duas perguntas | [x] |
 | T-11 | Dashboard: pergunta 4 | RF-11 | `dashboard/app.py` | participações somam 100% | [x] |
-
+| T-12 | Dashboard: pergunta 3 | RF-12 | `dashboard/app.py` | primeiro ponto = 100 | [x] |
+| T-13 | Dashboard: pergunta 5 | RF-13 | `dashboard/app.py` | conferência manual de uma carta | [x] |
 ## Ordem de execução
 
 T-03 → T-04 → T-05 → T-06 → T-07

@@ -58,6 +58,15 @@ Origem: `docs/00_persona.md` e `docs/01_objetivos_negocio.md`.
 - Origem: OBJ-03
 - Dado a gold, quando o dashboard abre, então mostra a participação de cada raridade no valor total das cartas no último dia com câmbio, em reais, sem Code Card, e o número de cartas que somam 80% do valor.
 - Verificação: as participações somam 100%.
+### RF-12 · Pergunta 3: coleção da turma que mais valorizou
+- Origem: OBJ-03
+- Dado a silver de todas as coleções com contrato válido, quando o dashboard abre, então mostra o índice base 100 do valor de um exemplar de cada carta (sem Code Card), em reais pela PTAX do grupo 24722, de 01/12 a 11/12, com a PTAX em índice base 100, destacando a coleção da autora. Coleções com menos de 5 dias na janela ficam de fora, com aviso.
+- Verificação: o primeiro ponto de cada linha é 100.
+
+### RF-13 · Pergunta 5: risco e retorno das cartas da turma
+- Origem: OBJ-03
+- Dado a mesma base, quando o dashboard abre, então mostra, para cartas acima de US$ 5 no primeiro dia da janela, o retorno no período contra o desvio-padrão dos retornos diários.
+- Verificação: conferir à mão uma carta (retorno e desvio-padrão).
 
 ## Requisitos não funcionais
 
