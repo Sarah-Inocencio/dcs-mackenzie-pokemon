@@ -47,14 +47,12 @@ def datahora(s):
             pass
     raise ValueError(s)
 
-
 def gravar_parquet(linhas, schema, chave):
-    tabela = pa.Table.from_pylist(linhas, schema=schema)
+    tabela = pa.Table.from_pylist(linhas, schema=schema).cast(schema)
     buf = io.BytesIO()
     pq.write_table(tabela, buf)
     s3.put_object(Bucket=B, Key=chave, Body=buf.getvalue())
     print("silver:", chave, len(linhas), "linhas")
-
 
 S_COLECAO = pa.schema([("group_id", pa.int32()), ("nome", pa.string()), ("sigla", pa.string()),
                        ("data_lancamento", pa.date32()), ("responsavel", pa.string())])
