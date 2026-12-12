@@ -85,3 +85,4 @@ Avaliação feita por mim sobre a arquitetura que construí (raw, silver e gold 
 - **Riscos:** credencial única compartilhada pela turma; disparo automático das 18h ainda não confirmado por mim; série de apenas 12 dias.
 - **Não-risco:** segredo versionado (busca retornou 0).
 - **Tema de risco:** dependência de serviços externos (lake da turma, API do Banco Central) sem alerta de falha.
+- **Ponto de sensibilidade:** a taxa de venda de 15% e o spread entre PTAX de compra e de venda. No selado, o retorno foi -20,13% com taxa e -6,25% sem. Risco: a cesta_raras comprou 0 cartas pela regra literal.

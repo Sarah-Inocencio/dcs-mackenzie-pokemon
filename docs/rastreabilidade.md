@@ -16,6 +16,9 @@ RF-07: estado atendido, evidência "6 tabelas na gold, fato_cambio_diario com 14
 | RF-11 pergunta 4: concentração de valor | participação por raridade no último dia | `dashboard/app.py` | participações somam 100%; contagem de cartas para 80% | atendido | cada acabamento conta como uma linha; série de 12 dias |
 | RF-12 pergunta 3: coleção da turma que mais valorizou | índice base 100 em reais, PTAX do grupo 24722, janela 01/12 a 11/12 | `dashboard/app.py` | primeiro ponto de cada linha igual a 100; tabela de coleções incluídas e excluídas | atendido | exclui coleções sem dado em 01/12 ou com menos de 5 dias; só cartas com preço em todos os dias; série de 11 dias |
 | RF-13 pergunta 5: risco e retorno | retorno e desvio-padrão dos retornos diários em reais | `dashboard/app.py` | conferência manual do retorno de uma carta (nome: ESCREVA AQUI) | parcial | volatilidade não conferida à mão; poucos dias por carta |
+| RF-14 carteiras selado, cesta_raras, dolar e cdi | ADR-004, ADR-006 | `src/carteira.py` | `tests/test_carteira.py`; saída do cálculo de 12/12 | parcial | `cesta_raras` compra 0 de 10 cartas pela regra literal (igual ao CDI); falta o teste de que dias posteriores não mudam a composição |
+| RF-15 carteira propria | ADR-005 | `src/carteira.py` | `test_propria_pega_as_mais_baratas_acima_do_piso`; 5 de 5 cartas compradas | atendido | |
+| RF-16 resultado no contrato da turma | ADR-006 | `src/carteira.py`, `dashboard/app.py` | `DESCRIBE` do arquivo conferido; 110 linhas | parcial | placar da turma não implementado |
 
 ## Fora de escopo declarado
 
