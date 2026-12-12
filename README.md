@@ -21,7 +21,12 @@ Projeto individual de Data Collection and Storage (MBA Engenharia de Dados).
 
 ## Lacunas na série
 
-Nenhum dia sem coleta entre 29/11 e 12/12/2026. Em 29/11 o servidor da turma ficou fora do ar por algumas horas; a coleta do dia foi gravada depois, no mesmo dia.
+## Lacunas na série
+
+- 30/11/2026: sem coleta (motivo: ESCREVA AQUI O MOTIVO REAL).
+- 07/12/2026: sem coleta (motivo: ESCREVA AQUI O MOTIVO REAL).
+- Em 29/11 o servidor da turma ficou fora do ar por algumas horas; a coleta do dia foi gravada depois, no mesmo dia.
+- Nenhum dia foi preenchido com dado inventado.
 
 ## Status
 
