@@ -14,6 +14,8 @@ RF-07: estado atendido, evidência "6 tabelas na gold, fato_cambio_diario com 14
 | RNF-02 coleta educada | User-Agent, timeout, retry com espera | `src/coletar.py` | leitura do código | parcial | sem pausa de 100 ms entre chamadas além de 0,2 s fixos; sem teste automatizado |
 | RNF-03 dia sem coleta é lacuna | declarado no README | `README.md` | seção "Lacunas na série" | atendido | |
 | RF-11 pergunta 4: concentração de valor | participação por raridade no último dia | `dashboard/app.py` | participações somam 100%; contagem de cartas para 80% | atendido | cada acabamento conta como uma linha; série de 12 dias |
+| RF-12 pergunta 3: coleção da turma que mais valorizou | índice base 100 em reais, PTAX do grupo 24722, janela 01/12 a 11/12 | `dashboard/app.py` | primeiro ponto de cada linha igual a 100; tabela de coleções incluídas e excluídas | atendido | exclui coleções sem dado em 01/12 ou com menos de 5 dias; só cartas com preço em todos os dias; série de 11 dias |
+| RF-13 pergunta 5: risco e retorno | retorno e desvio-padrão dos retornos diários em reais | `dashboard/app.py` | conferência manual do retorno de uma carta (nome: ESCREVA AQUI) | parcial | volatilidade não conferida à mão; poucos dias por carta |
 
 ## Fora de escopo declarado
 

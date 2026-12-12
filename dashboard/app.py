@@ -148,3 +148,146 @@ else:
     n80 = int((acumulado < 0.8).sum()) + 1
     st.write(f"**{n80} cartas** (de {len(ordenado)} linhas carta/acabamento) somam 80% do valor.")
     st.caption(f"Soma das participações: {por_rar['participacao'].sum():.0%}. Cartas sem preço no último dia ficam de fora.")
+
+
+
+# ---------------- Perguntas 3 e 5 (turma) ----------------
+INI, FIM = "2026-12-01", "2026-12-11"
+
+
+@st.cache_data(ttl=900)
+def consulta_turma(sql):
+    host = os.environ["S3_ENDPOINT"].replace("https://", "")
+    con = duckdb.connect()
+    con.execute("INSTALL httpfs; LOAD httpfs;")
+    con.execute(f"""CREATE SECRET lake (TYPE S3, KEY_ID '{os.environ["S3_ACCESS_KEY"]}',
+      SECRET '{os.environ["S3_SECRET_KEY"]}', ENDPOINT '{host}',
+      REGION '{os.environ.get("S3_REGION", "us-east-1")}', URL_STYLE 'path', USE_SSL true)""")
+    s = f"s3://{B}/silver"
+    opc = "union_by_name=true, filename=true, hive_partitioning=false"
+    con.execute(f"""CREATE VIEW preco_t AS
+      SELECT regexp_extract(filename, 'group_id=([0-9]+)', 1)::INTEGER AS gid,
+             data, product_id, acabamento, avg(market_price) AS market_price
+      FROM read_parquet('{s}/preco_diario/group_id=*/*/preco.parquet', {opc})
+      GROUP BY ALL""")
+    con.execute(f"""CREATE VIEW prod_t AS
+      SELECT regexp_extract(filename, 'group_id=([0-9]+)', 1)::INTEGER AS gid, product_id,
+             any_value(nome) AS nome, any_value(tipo_produto) AS tipo_produto,
+             any_value(raridade) AS raridade, any_value(image_url) AS image_url
+      FROM read_parquet('{s}/produto/group_id=*/produto.parquet', {opc})
+      GROUP BY ALL""")
+    con.execute(f"""CREATE VIEW cambio_m AS
+      SELECT data, cotacao_venda FROM '{s}/cambio_diario/group_id={G}/cambio.parquet'""")
+    con.execute(f"""CREATE VIEW preco_brl AS
+      SELECT p.gid, p.data, p.product_id, p.acabamento, p.market_price,
+             p.market_price * c.cotacao_venda AS brl
+      FROM preco_t p ASOF LEFT JOIN cambio_m c ON p.data >= c.data
+      WHERE p.data BETWEEN DATE '{INI}' AND DATE '{FIM}'""")
+    con.execute(f"""CREATE VIEW resumo AS
+      SELECT gid, count(DISTINCT data) AS dias, min(data) AS primeiro_dia, max(data) AS ultimo_dia
+      FROM preco_brl GROUP BY gid""")
+    con.execute(f"""CREATE VIEW elegiveis AS
+      SELECT * FROM resumo WHERE dias >= 5 AND primeiro_dia = DATE '{INI}'""")
+    return con.execute(sql).df()
+
+
+def rotulo(gid):
+    return f"{gid} (minha)" if int(gid) == int(G) else str(gid)
+
+
+st.header("3. Qual coleção da turma valorizou mais no período?")
+st.caption(f"Janela {INI} a {FIM}, em reais pela PTAX de venda do grupo {G} para todas as coleções. "
+           "Entram coleções com preço em 01/12 e ao menos 5 dias na janela; cartas sem Code Card, "
+           "só as que têm preço em todos os dias da coleção. Série curta: descreve o período, não prevê.")
+
+resumo = consulta_turma("""
+  SELECT r.gid, r.dias, r.primeiro_dia, r.ultimo_dia,
+         (e.gid IS NOT NULL) AS incluida
+  FROM resumo r LEFT JOIN elegiveis e USING (gid) ORDER BY r.gid""")
+sql3 = """
+WITH cartas AS (
+  SELECT b.* FROM preco_brl b
+  JOIN prod_t t ON t.gid = b.gid AND t.product_id = b.product_id
+  WHERE t.tipo_produto = 'carta' AND coalesce(t.raridade, '') <> 'Code Card'
+    AND b.brl IS NOT NULL AND b.gid IN (SELECT gid FROM elegiveis)
+),
+completas AS (
+  SELECT c.gid, c.product_id, c.acabamento
+  FROM cartas c JOIN elegiveis e USING (gid)
+  GROUP BY c.gid, c.product_id, c.acabamento, e.dias
+  HAVING count(DISTINCT c.data) = e.dias
+),
+valor AS (
+  SELECT c.gid, c.data, sum(c.brl) AS valor, count(*) AS n_cartas
+  FROM cartas c JOIN completas k USING (gid, product_id, acabamento)
+  GROUP BY c.gid, c.data
+)
+SELECT gid, data, valor, n_cartas,
+       100 * valor / first_value(valor) OVER (PARTITION BY gid ORDER BY data) AS indice
+FROM valor ORDER BY gid, data
+"""
+d3 = consulta_turma(sql3)
+ptax = consulta_turma(f"""
+  SELECT data, 100 * cotacao_venda / first_value(cotacao_venda) OVER (ORDER BY data) AS indice
+  FROM cambio_m WHERE data BETWEEN DATE '{INI}' AND DATE '{FIM}' ORDER BY data""")
+if d3.empty:
+    st.warning("Sem dados para a pergunta 3.")
+else:
+    d3["colecao"] = d3["gid"].map(rotulo)
+    largo = d3.pivot(index="data", columns="colecao", values="indice").sort_index()
+    pt = ptax.set_index("data")["indice"]
+    largo["PTAX (dólar)"] = pt.reindex(largo.index.union(pt.index)).sort_index().ffill().reindex(largo.index)
+    st.line_chart(largo)
+    ult = d3.sort_values("data").groupby("colecao").tail(1).sort_values("indice", ascending=False)
+    st.dataframe(ult[["colecao", "data", "indice", "n_cartas"]], hide_index=True,
+                 column_config={"indice": st.column_config.NumberColumn("Índice no último dia", format="%.1f"),
+                                "data": "Último dia", "n_cartas": "Cartas no índice"})
+    st.caption("Todos os índices valem 100 em 01/12. Coleções cujo último dia é anterior a 11/12 terminam mais cedo.")
+with st.expander("Coleções incluídas e excluídas"):
+    resumo["situacao"] = resumo["incluida"].map({True: "incluída", False: "excluída (menos de 5 dias ou sem dado em 01/12)"})
+    st.dataframe(resumo[["gid", "dias", "primeiro_dia", "ultimo_dia", "situacao"]], hide_index=True)
+
+st.header("5. Quais cartas da turma deram mais retorno para o risco?")
+st.caption("Cartas acima de US$ 5 em 01/12, em reais, com ao menos 4 retornos diários. "
+           "Volatilidade = desvio-padrão dos retornos entre dias consecutivos com preço. Com poucos dias, é uma estimativa frágil.")
+sql5 = """
+WITH base AS (
+  SELECT b.gid, b.product_id, b.acabamento, b.data, b.brl, b.market_price
+  FROM preco_brl b JOIN elegiveis e USING (gid)
+  JOIN prod_t t ON t.gid = b.gid AND t.product_id = b.product_id
+  WHERE t.tipo_produto = 'carta' AND coalesce(t.raridade, '') <> 'Code Card' AND b.brl IS NOT NULL
+),
+primeiro AS (SELECT gid, product_id, acabamento, market_price AS usd_ini FROM base WHERE data = DATE '2026-12-01'),
+ret AS (
+  SELECT gid, product_id, acabamento, data, brl,
+         brl / lag(brl) OVER (PARTITION BY gid, product_id, acabamento ORDER BY data) - 1 AS r
+  FROM base
+),
+agg AS (
+  SELECT gid, product_id, acabamento, count(r) AS n_ret, stddev_samp(r) AS volatilidade,
+         arg_max(brl, data) / arg_min(brl, data) - 1 AS retorno
+  FROM ret GROUP BY gid, product_id, acabamento
+)
+SELECT a.gid, t.nome, t.raridade, t.image_url, a.acabamento, p.usd_ini,
+       a.retorno, a.volatilidade, a.n_ret
+FROM agg a JOIN primeiro p USING (gid, product_id, acabamento)
+JOIN prod_t t ON t.gid = a.gid AND t.product_id = a.product_id
+WHERE p.usd_ini > 5 AND a.n_ret >= 4 AND a.volatilidade IS NOT NULL
+"""
+d5 = consulta_turma(sql5)
+if d5.empty:
+    st.warning("Sem dados para a pergunta 5.")
+else:
+    d5["colecao"] = d5["gid"].map(rotulo)
+    st.write(f"{len(d5)} cartas.")
+    st.scatter_chart(d5, x="volatilidade", y="retorno", color="colecao")
+    d5["retorno_por_risco"] = d5["retorno"] / d5["volatilidade"].where(d5["volatilidade"] > 0)
+    topo = d5.sort_values("retorno_por_risco", ascending=False).head(15)
+    st.subheader("Quinze com maior retorno por unidade de risco")
+    st.dataframe(topo[["image_url", "colecao", "nome", "raridade", "acabamento",
+                       "usd_ini", "retorno", "volatilidade", "retorno_por_risco"]], hide_index=True,
+                 column_config={"image_url": st.column_config.ImageColumn("Imagem"),
+                                "usd_ini": st.column_config.NumberColumn("US$ em 01/12", format="%.2f"),
+                                "retorno": st.column_config.NumberColumn("Retorno", format="percent"),
+                                "volatilidade": st.column_config.NumberColumn("Volatilidade", format="percent"),
+                                "retorno_por_risco": st.column_config.NumberColumn("Retorno/risco", format="%.2f")})
