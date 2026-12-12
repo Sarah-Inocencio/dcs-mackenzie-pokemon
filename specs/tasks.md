@@ -18,6 +18,8 @@ Status: [ ] pendente, [x] concluída.
 | T-11 | Dashboard: pergunta 4 | RF-11 | `dashboard/app.py` | participações somam 100% | [x] |
 | T-12 | Dashboard: pergunta 3 | RF-12 | `dashboard/app.py` | primeiro ponto = 100 | [x] |
 | T-13 | Dashboard: pergunta 5 | RF-13 | `dashboard/app.py` | conferência manual de uma carta | [x] |
+| T-14 | Cálculo das carteiras (funções puras com teste) | RF-14, RF-15 | `src/carteira.py`, `tests/test_carteira.py` | `pytest tests/test_carteira.py` | [x] |
+| T-15 | Gravar contrato da turma e mostrar no dashboard | RF-16 | `src/carteira.py`, `dashboard/app.py` | DESCRIBE bate com o contrato | [x] |
 ## Ordem de execução
 
 T-03 → T-04 → T-05 → T-06 → T-07

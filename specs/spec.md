@@ -67,6 +67,20 @@ Origem: `docs/00_persona.md` e `docs/01_objetivos_negocio.md`.
 - Origem: OBJ-03
 - Dado a mesma base, quando o dashboard abre, então mostra, para cartas acima de US$ 5 no primeiro dia da janela, o retorno no período contra o desvio-padrão dos retornos diários.
 - Verificação: conferir à mão uma carta (retorno e desvio-padrão).
+### RF-14 · Carteiras `selado`, `cesta_raras`, `dolar` e `cdi`
+- Origem: OBJ-03
+- Dado R$ 1.000 em 01/12, quando o cálculo roda, então cada carteira é montada pelas regras dos ADR-004 e ADR-006 (unidades inteiras, sobra em caixa, PTAX de venda na compra e de compra na avaliação) e avaliada todo dia até 11/12 com e sem taxa de venda.
+- Verificação: teste de unidade com valores fictícios, e acrescentar dias posteriores à silver não muda a composição.
+
+### RF-15 · Carteira `propria`
+- Origem: OBJ-03
+- Dado a regra do ADR-005, quando o cálculo roda, então compra as cinco cartas mais baratas acima de US$ 5 em 01/12, em unidades inteiras.
+- Verificação: teste de unidade da escolha das cartas.
+
+### RF-16 · Resultado no contrato da turma
+- Origem: OBJ-03
+- Dado o cálculo, quando termina, então grava `gold_turma/carteira/group_id=24722/carteira.parquet` com data, group_id, carteira, valor_brl, retorno_acumulado e taxa_venda, e o dashboard mostra retorno acumulado, excesso sobre o CDI, perda máxima e dias com preço carregado.
+- Verificação: DESCRIBE do arquivo igual ao contrato.
 
 ## Requisitos não funcionais
 
